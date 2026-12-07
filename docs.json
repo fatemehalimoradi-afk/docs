@@ -8,8 +8,8 @@
     "light": "#FA1450"
   },
   "favicon": {
-    "light": "/images/fast-bundle-product-bundles.jpg",
-    "dark": "/images/fast-bundle-product-bundles.jpg"
+    "light": "/images/FastBundleLogo.png",
+    "dark": "/images/iconcircle.png"
   },
   "navigation": {
     "groups": [
