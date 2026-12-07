@@ -105,5 +105,10 @@
       "source": "/customize-the-widget",
       "destination": "/widget"
     }
-  ]
+  ],
+  "seo": {
+    "metatags": {
+      "canonical": "https://docs.fastbundle.co"
+    }
+  }
 }
