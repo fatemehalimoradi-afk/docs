@@ -4,7 +4,8 @@
   "name": "Fast Bundle 2.0",
   "colors": {
     "primary": "#FA1450",
-    "dark": "#D30C41"
+    "dark": "#D30C41",
+    "light": "#FA1450"
   },
   "favicon": {
     "light": "/images/fast-bundle-product-bundles.jpg",
@@ -120,5 +121,11 @@
   },
   "icons": {
     "library": "fontawesome"
+  },
+  "background": {
+    "color": {
+      "light": "#FA1450",
+      "dark": "#FA1450"
+    }
   }
 }
