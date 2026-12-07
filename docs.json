@@ -1,6 +1,6 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
+  "theme": "maple",
   "name": "Fast Bundle 2.0",
   "colors": {
     "primary": "#FA1450",
