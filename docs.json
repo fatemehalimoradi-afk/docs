@@ -3,11 +3,13 @@
   "theme": "mint",
   "name": "Fast Bundle 2.0",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#FA1450",
+    "dark": "#D30C41"
   },
-  "favicon": "/favicon.png",
+  "favicon": {
+    "light": "/images/fast-bundle-product-bundles.jpg",
+    "dark": "/images/fast-bundle-product-bundles.jpg"
+  },
   "navigation": {
     "groups": [
       {
