@@ -124,8 +124,8 @@
   },
   "background": {
     "color": {
-      "light": "#FA1450",
-      "dark": "#FA1450"
+      "light": "#FFFFFF",
+      "dark": "#1F2E4E"
     }
   }
 }
