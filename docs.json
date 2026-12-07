@@ -41,13 +41,18 @@
         ]
       },
       {
+        "group": "Store data",
+        "pages": [
+          "data-model",
+          "shopify-graphql-api"
+        ]
+      },
+      {
         "group": "Integrations",
         "pages": [
           "integrations",
           "tapcart",
-          "headless-bundles-api",
-          "data-model",
-          "shopify-graphql-api"
+          "headless-bundles-api"
         ]
       },
       {
