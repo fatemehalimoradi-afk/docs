@@ -117,5 +117,8 @@
     "metatags": {
       "canonical": "https://docs.fastbundle.co"
     }
+  },
+  "icons": {
+    "library": "fontawesome"
   }
 }
