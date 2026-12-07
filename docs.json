@@ -45,7 +45,9 @@
         "pages": [
           "integrations",
           "tapcart",
-          "headless-bundles-api"
+          "headless-bundles-api",
+          "data-model",
+          "shopify-graphql-api"
         ]
       },
       {

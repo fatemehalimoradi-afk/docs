@@ -1,0 +1,90 @@
+---
+title: "Shopify GraphQL API"
+description: "Read your bundles directly from Shopify with your own Storefront API token"
+---
+
+Your bundles live in your store as Shopify data (see [Data model](/data-model)), so you can read them with the **Storefront API** and your own token — no call to Fast Bundle 2.0.
+
+| You can read | With |
+| --- | --- |
+| Every bundle: its product sets, offers, tiers, conditions, rewards, and displays | `metaobjects(type: "app--4570523--bundle_v1")` |
+| One bundle | `metaobject(handle: { type: "app--4570523--bundle_v1", handle: "…" })` |
+| Store-wide settings | `shop.metafield(namespace: "app--4570523", key: "config")` |
+| Bundle as Product variants | `shop.metafield(namespace: "app--4570523", key: "bap_variants")` |
+| The bundles a page shows | `page.metafield(namespace: "app--4570523", key: "bundles")` |
+
+What the API gives you is the bundle's **rules**, not prices: it doesn't compute which tier applies or what the shopper pays. For worked-out prices, use the [widget](/widget) or the [headless embed](/headless-bundles-api). Bundles are created and edited only in Fast Bundle 2.0 admin.
+
+## Setup
+
+1. Create a Storefront API access token for your store (a custom app or the Headless channel).
+2. Give it the `unauthenticated_read_metaobjects` scope, plus product and collection read scopes for the referenced products.
+3. Send queries to `https://{store}.myshopify.com/api/2026-07/graphql.json` with the header `X-Shopify-Storefront-Access-Token`.
+
+## List bundles
+
+```graphql
+query Bundles($after: String) {
+  metaobjects(type: "app--4570523--bundle_v1", first: 50, after: $after) {
+    nodes {
+      handle
+      bundleId: field(key: "bundle_id") { value }
+      isActive: field(key: "is_active") { value }
+      offers: field(key: "offers") { value }
+      selectors: field(key: "selectors") {
+        references(first: 50) {
+          nodes {
+            ... on Metaobject {
+              itemType: field(key: "item_type") { value }
+              grouping: field(key: "grouping") { value }
+              product: field(key: "product") { reference { ... on Product { id handle title } } }
+              collection: field(key: "collection") { reference { ... on Collection { id handle title } } }
+            }
+          }
+        }
+      }
+      display: field(key: "pdp_display") {
+        reference {
+          ... on Metaobject {
+            isActive: field(key: "is_active") { value }
+            layout: field(key: "layout") { value }
+          }
+        }
+      }
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+}
+```
+
+- `offers` comes back as a JSON string; parse it. Its shape is under [The offers field](/data-model#the-offers-field).
+- Draft bundles are included. Skip those whose `is_active` is `"false"`, and those whose display `is_active` is `"false"`.
+- Add `@inContext(country: …, language: …)` to the query for market prices and translated product titles.
+
+## Read a page's bundles
+
+```graphql
+query PageBundles($handle: String!) {
+  page(handle: $handle) {
+    bundles: metafield(namespace: "app--4570523", key: "bundles") {
+      references(first: 20) {
+        nodes { ... on Metaobject { handle bundleId: field(key: "bundle_id") { value } } }
+      }
+    }
+  }
+}
+```
+
+## In Liquid
+
+A theme or theme app reads the same data without a token:
+
+```liquid
+{% for bundle in metaobjects['app--4570523--bundle_v1'].values %}
+  {{ bundle.bundle_id }} {{ bundle.is_active }}
+{% endfor %}
+```
+
+## Adding a bundle to the cart
+
+Reading the rules isn't enough for a discount: each cart line needs the `__FB_ATC_UID` property. Its format and the tagging rules are under [The discount tag](/headless-bundles-api#the-discount-tag-__fb_atc_uid). `bundle_id`, `version`, `tier_id`, and `selector_id` all come from the data above.

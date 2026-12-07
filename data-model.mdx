@@ -1,0 +1,151 @@
+---
+title: "Data model"
+description: "The metaobjects and metafields Fast Bundle 2.0 stores in your Shopify store"
+---
+
+Fast Bundle 2.0 stores every bundle in your store as Shopify metaobjects and metafields. To read them, see [Shopify GraphQL API](/shopify-graphql-api).
+
+Outside the app, every type and namespace carries the app's ID, `4570523`:
+
+| In this page | Name in your store |
+| --- | --- |
+| Metaobject type `bundle_v1` | `app--4570523--bundle_v1` |
+| Metafield namespace | `app--4570523` |
+
+All five metaobject types are readable from the Storefront API (`public_read`) and read-only in Shopify admin. Handles look like `c11d447a-bundle-185`: a store prefix, then `bundle-<bundle_id>`.
+
+## Metaobjects
+
+```
+bundle_v1
+ ├─ selectors   → selector_v0 (list)
+ ├─ offers      → JSON: offers → tiers → conditions and rewards
+ ├─ pdp_display / bap_display / page_display → pdp_display_v0
+ └─ translations → translation_v0 (list)
+
+shop_config_v0 (one per store)
+ ├─ default_pdp_display → pdp_display_v0
+ └─ translations → translation_v0 (list)
+```
+
+### `bundle_v1`
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `bundle_id` | number_integer | The bundle's ID |
+| `is_active` | boolean | The bundle is live (Active, and your plan allows it) |
+| `version` | number_integer | Revision number; changes on every edit |
+| `subscriptions_enabled` | boolean | Selling plans are offered |
+| `selectors` | list.mixed_reference → `selector_v0` | The product sets, in order |
+| `offers` | json | Offers, tiers, conditions, and rewards — see [below](#the-offers-field) |
+| `pdp_display` | metaobject_reference → `pdp_display_v0` | Product page display |
+| `bap_display` | metaobject_reference → `pdp_display_v0` | Bundle as Product page display |
+| `page_display` | metaobject_reference → `pdp_display_v0` | Bundle page display |
+| `bap_product_id`, `bap_variant_id` | number_integer | The Bundle as Product product and variant, when there is one |
+| `pages` | list.page_reference | Pages that show the bundle |
+| `blueprint` | single_line_text_field | The bundle type's slug; empty for a Bundle Engine bundle |
+| `translations` | list.metaobject_reference → `translation_v0` | The bundle's wording per language |
+
+### `selector_v0`
+
+One product set.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `selector_id` | number_integer | The set's ID, as used in `offers` |
+| `item_type` | single_line_text_field | `VARIANT`, `PRODUCT`, `COLLECTION`, or `GENERAL` (every product) |
+| `variant` | variant_reference | Set when `item_type` is `VARIANT` |
+| `product` | product_reference | Set when `item_type` is `PRODUCT` |
+| `collection` | collection_reference | Set when `item_type` is `COLLECTION` |
+| `grouping` | single_line_text_field | What counted items share: `VARIANT`, `PRODUCT`, or `GENERAL` (any mix) |
+| `selector_type` | single_line_text_field | `SINGLE` or `MULTI`, derived from `grouping` |
+| `pdp_show` | boolean | The set makes the bundle show on its product pages |
+
+### `pdp_display_v0`
+
+One display: where and how the bundle shows.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `is_active` | boolean | The display is on |
+| `layout` | single_line_text_field | `ANCHORED` (inline), `POPUP`, or `FULL_WIDTH` |
+| `atc_override` | boolean | The theme's add-to-cart button adds the bundle |
+| `priority` | number_integer | Lower shows first |
+| `inject_selector` | single_line_text_field | CSS selector the widget is placed next to |
+| `relative_position` | single_line_text_field | `BEFORE` or `AFTER` that element |
+| `hide_selectors` | list.single_line_text_field | Theme elements to hide |
+| `js_url`, `css_url` | url | The widget's code files |
+| `params`, `style_vars` | json | Bundle-type widget settings and style variables |
+| `custom_css` | multi_line_text_field | Custom CSS |
+
+### `translation_v0`
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `locale` | single_line_text_field | Shopify locale, for example `EN`, `PT_BR` |
+| `content` | json | Translated text keyed by source string |
+
+### `shop_config_v0`
+
+One per store, with the store-wide settings.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `default_pdp_display` | metaobject_reference → `pdp_display_v0` | Default widget position and hidden elements |
+| `post_atc_action` | single_line_text_field | `cart-drawer`, `cart-page`, `checkout`, or `none` |
+| `ignore_theme_atc_button` | boolean | No bundle uses the theme's add-to-cart button |
+| `blueprint_placements` | json | Position and hidden elements per bundle type |
+| `style_vars`, `custom_css` | json, multi_line_text_field | Global theme for bundle types |
+| `translations` | list.metaobject_reference → `translation_v0` | Shared wording |
+
+## The `offers` field
+
+```json
+[
+  {
+    "offer_id": 88,
+    "condition_clauses": [],
+    "tiers": [
+      {
+        "tier_id": 213,
+        "reward_strategy": "ALL",
+        "condition_clauses": [
+          {
+            "clause_id": 301,
+            "conditions": [
+              { "condition_id": 1469, "type": "QUANTITY", "satisfies_for": [157], "min": 2, "max": 2 }
+            ]
+          }
+        ],
+        "rewards": [
+          {
+            "reward_id": 1277,
+            "type": "PERCENTAGE_DISCOUNT",
+            "target": "PRODUCT",
+            "applies_to": [157],
+            "percent": "19.00"
+          }
+        ]
+      }
+    ]
+  }
+]
+```
+
+- `satisfies_for` and `applies_to` hold `selector_id`s.
+- A condition can have `"is_trigger": true`.
+- A reward's `type` is `PERCENTAGE_DISCOUNT` (`percent`), `FIXED_DISCOUNT` (`amount`), or `SET_PRICE` (`price`); values are decimal strings in your shop currency.
+- `target` is `PRODUCT` or `SHIPPING`. Fixed discounts and set prices also have `mode`: `TOTAL`, `PER_SELECTOR`, or `PER_UNIT`.
+- A reward that discounts only some units has `slice`: `{ "after": 3, "max_units": 1, "sort": "CHEAPEST" }`.
+
+The meaning of each piece is in [Bundle concepts](/bundle-concepts).
+
+## Metafields
+
+| Owner | Key | Type | Content |
+| --- | --- | --- | --- |
+| Shop | `config` | metaobject_reference | The store's `shop_config_v0` |
+| Shop | `bap_variants` | json | Every Bundle as Product variant: `{ "<variant_id>": <product_id> }` |
+| Page | `bundles` | list.metaobject_reference | The `bundle_v1` entries the page shows |
+
+These are readable from the Storefront API. The app also keeps internal metafields on its automatic discount and on Bundle as Product products; they aren't for reading.
