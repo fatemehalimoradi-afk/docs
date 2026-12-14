@@ -18,8 +18,6 @@ description: "Read bundle state from outside the widget, debug, and ship"
 | `snapshot` | The view each drawn bundle was last handed (`RendererView[]`) |
 | `dispatch(type, payload)` | Changes a bundle's picks or adds it to the cart |
 | `use(plugin)` | Registers [plugin hooks](/plugin-hooks) and [resolver stages](/resolver-stages) |
-| `override` | `{ bundleId }` of the bundle bound to the theme's add-to-cart button, if any |
-| `registerShopThemeScript(handlers)` | A shop's cart-drawer script — see [Shopify integration](/shopify-integration#after-add-to-cart) |
 
 Members prefixed `__` are internal. `subscribe` and `use` are queued until the runtime installs, so script order doesn't matter.
 
@@ -83,13 +81,10 @@ Failure codes: `NOT_READY`, `UNKNOWN_ACTION`, `INVALID_PAYLOAD`, `INVALID_QUANTI
 
 | Task | How |
 | --- | --- |
-| Host diagnostics | Console messages prefixed `[FastBundle]` (theme-button override: `[FastBundle:override]`) |
-| Trace the theme-button override | Set `window.nameless.__overrideDebug = true` before adding to cart |
-| Preview an inactive bundle | Append `?nameless_preview=true` to the product page URL. Adds at full price; the discount covers **Active** bundles only |
-| Measure load timing | `performance.getEntriesByType("measure")`: `fastbundle:time-to-data`, `fastbundle:time-to-first-mount`, `fastbundle:time-to-first-render`, `fastbundle:paint` |
+| Host diagnostics | Console messages prefixed `[FastBundle]` |
 | Confirm the widget mounted | Look for `[data-nameless-block]` and `[data-nameless-widget="{id}"]` |
 
-Logged codes you can act on: the `RENDERER_*` codes in [When things go wrong](/renderer-function#when-things-go-wrong), plus `BUNDLE_UNSELLABLE`, `ATC_OVERRIDE_EXCLUSIVE_SKIP`, and `CART_DRAWER_STEP_FAILED`. Include other codes when you contact support.
+Logged codes you can act on are in [When things go wrong](/renderer-function#when-things-go-wrong). Include any other code when you contact support.
 
 ## Pre-ship checklist
 

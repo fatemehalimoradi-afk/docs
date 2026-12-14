@@ -8,14 +8,14 @@ description: "Embed the Fast Bundle 2.0 widget or read bundle data on a headless
 | **Embed** (fastest) | An `<iframe>` and a `postMessage` handler that adds to your cart |
 | **Data API** (full control) | Your own UI, price display, and cart logic — including the discount tag |
 
-Both are served from `https://app.fastbundle.co` under `/headless/*`, and every request needs `shop={your-store}.myshopify.com`. Before you start, create an **Active** bundle and open Fast Bundle 2.0 once in Shopify admin; until then, endpoints return `APP_NOT_INSTALLED`.
+Both are served from `https://my.fastbundle.co` under `/headless/*`, and every request needs `shop={your-store}.myshopify.com`. Before you start, create an **Active** bundle and open Fast Bundle 2.0 once in Shopify admin; until then, endpoints return `APP_NOT_INSTALLED`.
 
 ---
 
 ## Endpoint 1 — Bundle data
 
 ```
-GET https://app.fastbundle.co/headless/bundles?shop={shop}&product_id={product_id}
+GET https://my.fastbundle.co/headless/bundles?shop={shop}&product_id={product_id}
 ```
 
 ### Query parameters
@@ -23,9 +23,8 @@ GET https://app.fastbundle.co/headless/bundles?shop={shop}&product_id={product_i
 | Parameter | Required | Description |
 | --- | --- | --- |
 | `shop` | **Yes** | Your `{store}.myshopify.com` domain |
-| `product_id` | No | Numeric Shopify product ID (not a GID — a GID stops product sets from matching). Returns only bundles for that product: a product match, collection membership, or its [Bundle as Product](/shopify-integration#bundle-as-product) page. Omit for every bundle |
+| `product_id` | No | Numeric Shopify product ID, not a GID. Returns only bundles for that product: a product match, collection membership, or its [Bundle as Product](/shopify-integration#bundle-as-product) page. Omit for every bundle |
 | `handle` | No | Only the bundle with this handle |
-| `type` | No | Omit. Defaults to the current bundle type |
 | `language` | No | Language code (`EN`, `DE`, `PT-BR`) for translated titles and `@inContext` pricing. Limits `translations` to that language, its base language, the shop default, and English |
 | `country` | No | Country code (`US`, `DE`) for market pricing |
 
@@ -39,13 +38,13 @@ GET https://app.fastbundle.co/headless/bundles?shop={shop}&product_id={product_i
     {
       "id": "72",
       "version": 3,
-      "title": "Buy More - Save More",
+      "title": "Buy more, save more",
       "handle": "bundle-72",
       "isActive": true,
       "atcOverride": false,
       "subscriptionsEnabled": false,
-      "currencyCode": "EUR",
-      "pageProductId": "7494254788801",
+      "currencyCode": "USD",
+      "pageProductId": "1000000000001",
       "selectors": [
         {
           "kind": "productSingle",
@@ -55,21 +54,21 @@ GET https://app.fastbundle.co/headless/bundles?shop={shop}&product_id={product_i
           "id": "157",
           "excludedVariantIds": [],
           "product": {
-            "id": "7494254788801",
-            "handle": "filter-shot-contour-pact",
-            "title": "16 Filter Shot Contour Pact",
-            "options": [{ "name": "Shade", "values": ["Peach | 7g"] }],
+            "id": "1000000000001",
+            "handle": "classic-tee",
+            "title": "Classic Tee",
+            "options": [{ "name": "Size", "values": ["M"] }],
             "requiresSellingPlan": false,
             "sellingPlanGroups": [],
             "variants": [
               {
-                "id": "42299900362945",
-                "title": "Peach | 7g",
-                "selectedOptions": [{ "name": "Shade", "value": "Peach | 7g" }],
-                "priceAmount": 51,
-                "currencyCode": "EUR",
+                "id": "2000000000001",
+                "title": "M",
+                "selectedOptions": [{ "name": "Size", "value": "M" }],
+                "priceAmount": 25,
+                "currencyCode": "USD",
                 "available": true,
-                "inventoryQuantity": 12,
+                "inventoryQuantity": 40,
                 "image": null,
                 "sellingPlanAllocations": []
               }
@@ -90,7 +89,6 @@ GET https://app.fastbundle.co/headless/bundles?shop={shop}&product_id={product_i
                   "conditions": [
                     {
                       "id": "1469",
-                      "metaobjectType": "quantity",
                       "type": "quantity",
                       "satisfiesFor": [{ "selectorId": "157" }],
                       "min": 2,
@@ -114,14 +112,10 @@ GET https://app.fastbundle.co/headless/bundles?shop={shop}&product_id={product_i
         }
       ],
       "pdpDisplay": {
-        "id": "55",
         "isActive": "true",
         "priority": "1",
-        "layout": "ANCHORED",
-        "jsUrl": "https://…/renderer.js",
-        "cssUrl": "https://…/styling.css"
-      },
-      "assets": []
+        "layout": "ANCHORED"
+      }
     }
   ]
 }
@@ -129,9 +123,9 @@ GET https://app.fastbundle.co/headless/bundles?shop={shop}&product_id={product_i
 
 Trimmed; see the [Response schema reference](#response-schema-reference).
 
-- **Not filtered by status.** Skip bundles with `isActive` false, `pdpDisplay.isActive` `"false"`, or (unless you draw a pop-up) `pdpDisplay.layout` `"POPUP"`.
-- **Show on → Selected products' pages is not applied**, and Bundle as Product products can appear in other bundles' collections.
-- **`pdpDisplay` scalars are strings.** Read `jsUrl`/`cssUrl`, then `pdpDisplay.assets`, then the bundle's `assets`.
+- **Show only live bundles:** `isActive` true and `pdpDisplay.isActive` `"true"`. Skip `pdpDisplay.layout` `"POPUP"` unless you draw a pop-up.
+- **Show on → Selected products' pages is not applied.**
+- **`pdpDisplay` values are strings.**
 - Bundles with a General product set need `product_id`.
 
 ### More of a collection's products
@@ -139,7 +133,7 @@ Trimmed; see the [Response schema reference](#response-schema-reference).
 A collection's `products` holds the first batch; `nextCursor` is `null` when there are no more.
 
 ```
-GET https://app.fastbundle.co/headless/collection-products?shop={shop}&collection_id={collection.id}&after={collection.nextCursor}
+GET https://my.fastbundle.co/headless/collection-products?shop={shop}&collection_id={collection.id}&after={collection.nextCursor}
 ```
 
 | Parameter | Required | Description |
@@ -166,7 +160,7 @@ Changes can take about 6 minutes to reach clients. Errors are not cached.
 ## Endpoint 2 — Embed (iframe)
 
 ```
-GET https://app.fastbundle.co/headless/embed?shop={shop}&product_id={product_id}
+GET https://my.fastbundle.co/headless/embed?shop={shop}&product_id={product_id}
 ```
 
 Put it in an iframe; you only handle add-to-cart over the [postMessage bridge](#postmessage-bridge).
@@ -178,26 +172,38 @@ Put it in an iframe; you only handle add-to-cart over the [postMessage bridge](#
 | `language` | No | Page language and translations |
 | `country` | No | Market pricing |
 
-`handle`, `type`, and `variant_id` are accepted but have no effect.
-
 The embed skips hidden, pop-up, and unfillable bundles (so it can be blank), ignores **Show on → Selected products' pages**, offers no subscriptions, and always uses the widget's own button.
 
 ```html
 <iframe
   id="fast-bundle"
-  src="https://app.fastbundle.co/headless/embed?shop=your-store.myshopify.com&product_id=7494254788801"
+  src="https://my.fastbundle.co/headless/embed?shop=your-store.myshopify.com&product_id=1000000000001"
   style="width:100%;border:0;"
   scrolling="no"
 ></iframe>
 ```
 
-The page is sent with `Cache-Control: no-store`, can be framed by any origin, and is sandboxed (`Content-Security-Policy: sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox`). A missing or invalid `shop` returns a plain-text `400`.
+The page can be framed by any origin and runs sandboxed. A missing or invalid `shop` returns a plain-text `400`.
 
 ---
 
 ## postMessage bridge
 
 Every message has `source`, `v` (always `1`), and `type`. Ignore messages whose `source` or `v` doesn't match.
+
+```mermaid
+sequenceDiagram
+  participant S as Shopper
+  participant I as Fast Bundle 2.0 iframe
+  participant P as Your page
+  participant C as Your cart
+  I->>P: ready, resize
+  S->>I: picks items, presses Add to cart
+  I->>P: addToCart { requestId, lineItems }
+  P->>C: add lines with their attributes
+  P->>I: addToCartResult { requestId, ok }
+  Note over C: Shopify checkout applies the discount
+```
 
 ### From the iframe to your page
 
@@ -226,7 +232,7 @@ With no reply within **10 seconds**, the add fails and the widget shows an error
 ```js
 [
   {
-    variantId: 42299900362945, // numeric Shopify variant ID
+    variantId: 2000000000001, // numeric Shopify variant ID
     quantity: 2,
     attributes: [
       // Shopify line-item properties as key/value pairs
@@ -332,9 +338,9 @@ Checkout only discounts lines that carry this line-item property; without it, **
 | --- | --- | --- |
 | `bundleId` | `bundle.id` | Which bundle to load |
 | `version` | `bundle.version` | Revision number; not used to find the bundle |
-| `tierId` | `offers[].tiers[].id` | The tier the add was priced at. Checkout tries it and only lower tiers |
+| `tierId` | `offers[].tiers[].id` | The tier the add was priced at |
 | `selectorId` | `selectors[].id` of **this** line | Which selector the line counts for |
-| `atcId` | One id per add-to-cart (epoch milliseconds) | Shared by all lines of one add. N copies at once use `<ms>`, `<ms>-2`, … `<ms>-N` |
+| `atcId` | One id per add-to-cart (epoch milliseconds) | Shared by all lines of one add |
 
 Use the Data API IDs as is (not GIDs).
 
@@ -358,16 +364,17 @@ You set the tag. Checkout's rules:
 - **A condition counts a pool.** Units of every selector in `satisfiesFor` count together. Units above `max` are capped, not refused.
 - **Clauses are AND, conditions in a clause are OR.** A tier holds when one condition from each of its clauses, and each of its offer's clauses, holds.
 - **Rewards** lower the used units. `mode` spreads a money value over the target (`TOTAL`), each selector (`PER_SELECTOR`), or each unit (`PER_UNIT`). A `slice` lowers only part of the units: "buy 3, get 1 free" is 100% off with `{ after: 3, maxUnits: 1 }`. `amount` and `price` are in shop currency.
-- **Several offers in one add:** each offer's tier tags the lines it used (a line used by two keeps the first offer's tag); other lines carry the first applied tier.
-- **Triggers** (`isTrigger: true`) count units anywhere in the cart and use none. Leave untagged the lines of a selector that only triggers name and no reward targets, unless the add is only such lines. With triggers, tag each offer with the higher of the tier you priced and the tier that would hold if every trigger held.
-- **Nothing holds, no trigger:** add the lines untagged.
+- **Triggers** (`isTrigger: true`) count units anywhere in the cart and use none.
+- **Nothing holds and no trigger is involved:** add the lines untagged.
+
+For bundles with several offers or triggers, prefer the [embed](#embed-mode): it tags every line for you.
 
 ```js
 const atcId = String(Date.now()); // shared by every line of this add
 await cartLinesAdd({
   lines: [
     {
-      merchandiseId: "gid://shopify/ProductVariant/42299900362945",
+      merchandiseId: "gid://shopify/ProductVariant/2000000000001",
       quantity: 2,
       attributes: [{ key: "__FB_ATC_UID", value: `72|3|213|157|${atcId}` }],
     },
@@ -388,7 +395,6 @@ interface BundlesResponse {
   ok: true;
   bundles: Bundle[];
   primaryLocale?: string; // the shop's default language
-  shop?: { styleVars: unknown; customCss: string; translations?: unknown }; // shop-wide widget styling
 }
 
 interface Bundle {
@@ -396,8 +402,7 @@ interface Bundle {
   version: number;               // revision number; changes on every merchant edit
   title: string;                 // translated for `language` when a translation exists
   handle: string | null;
-  type: string;
-  isActive: boolean;             // not filtered server-side
+  isActive: boolean;             // show the bundle only when true
   atcOverride: boolean;          // the theme's button adds the bundle (Liquid storefront only)
   subscriptionsEnabled: boolean;
   currencyCode: string;
@@ -405,30 +410,16 @@ interface Bundle {
   selectors: Selector[];
   offers: Offer[];
   pdpDisplay?: PdpDisplay;       // absent when the bundle has no display
-  assets: Asset[];               // empty when pdpDisplay carries the assets; read pdpDisplay first
   translations?: { v: 1; primary?: string; locales: Record<string, Record<string, string>> };
 }
 
 interface PdpDisplay {
-  id: string | null;
   isActive: string;              // "false" ⇒ hidden on product pages
   priority: string | null;       // lower = shown first
   layout: string | null;         // "ANCHORED" (inline), "POPUP", or "FULL_WIDTH"
-  isPopup?: string;              // only when layout is absent, on displays not yet re-saved
-  atcOverride: string;
-  injectSelector: string;
-  relativePosition: string | null; // "BEFORE" | "AFTER" the matched element
-  hideSelectors: string[];
-  jsUrl: string | null;
-  cssUrl: string | null;
-  params: unknown;
-  customCss: string | null;
-  styleVars: unknown;
-  assets: Asset[];
 }
 
-// `kind` is how to draw the selector. `type`, `itemType` and `grouping` are what the
-// discount engine reads; when `grouping` is present it wins over `type`.
+// `kind` is how to draw the selector. When `grouping` is present it wins over `type`.
 type Selector = {
   id: string;
   type: "single" | "multi";
@@ -497,20 +488,13 @@ interface ConditionClause {
 type Condition =
   | {
       id: string;
-      metaobjectType: "quantity";
       type: "quantity";
       satisfiesFor: { selectorId: string }[]; // counted together, as one pool
       min?: number;
       max?: number;              // units above it are capped, not refused
       isTrigger?: true;          // counts the whole cart, uses no units
     }
-  | {
-      id: string;
-      metaobjectType: string;
-      type: "unknown";
-      satisfiesFor: { selectorId: string }[];
-      raw: Record<string, unknown>;
-    };
+  | { id: string; type: "unknown"; satisfiesFor: { selectorId: string }[] };
 
 interface RewardBase {
   id: string;
@@ -523,14 +507,7 @@ type Reward =
   | (RewardBase & { type: "percentageDiscount"; percentage: number; quantity: number | null })
   | (RewardBase & { type: "fixedDiscount"; amount: number; mode: "TOTAL" | "PER_SELECTOR" | "PER_UNIT" })
   | (RewardBase & { type: "setPrice"; price: number; mode: "TOTAL" | "PER_SELECTOR" | "PER_UNIT" }) // price, not a reduction; 0 = free
-  | { id: string; appliesTo: { selectorId: string }[]; type: "unknown"; rawType: string; raw: Record<string, unknown> };
-
-interface Asset {
-  assetId: string | null;
-  type: string;                  // "JS" or "CSS"
-  url: string;
-  content: string | null;
-}
+  | { id: string; appliesTo: { selectorId: string }[]; type: "unknown" };
 ```
 
 ---
@@ -543,7 +520,7 @@ JSON endpoints return `{ ok: false, code, message }`:
 | --- | --- | --- |
 | 400 | `INVALID_PARAMS` | `shop` missing or not a valid `*.myshopify.com` domain (on collection-products, also a missing `collection_id` or `after`) |
 | 409 | `APP_NOT_INSTALLED` | No Storefront token — open Fast Bundle 2.0 once in Shopify admin |
-| 502 | `UPSTREAM_ERROR` | The Shopify Storefront API call failed ("The shop's catalog could not be read.") |
+| 502 | `UPSTREAM_ERROR` | Your store's catalog couldn't be read; retry |
 
 ---
 

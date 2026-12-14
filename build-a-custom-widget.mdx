@@ -37,7 +37,7 @@ Build a "buy more, save more" bundle with your own widget code. You need Fast Bu
     The **Preview** shows "2+" and "4+" cards; tapping one meets it and marks it applied.
   </Step>
   <Step title="Preview on your store">
-    Open the product page with `?nameless_preview=true`. In the console, run:
+    Click **View on store** in the bundle editor. In the console, run:
 
     ```js
     window.nameless.subscribe("bundles", console.log);
@@ -46,7 +46,7 @@ Build a "buy more, save more" bundle with your own widget code. You need Fast Bu
     Check that `tiers[].state` follows your quantity and `summary.saved` appears at 2 or more. Previews add at **full price**.
   </Step>
   <Step title="Activate and test the discount">
-    Set **Status: Active**, save, and wait for **Synced**. Without the preview parameter, add quantity 4 to the cart: the line shows 20% off.
+    Set **Status: Active**, save, and wait for **Synced**. On the product page, add quantity 4 to the cart: the line shows 20% off.
   </Step>
   <Step title="Verify the order">
     Place a test order. In Shopify admin → **Orders**, the line shows `__FB_ATC_UID` and the discount under your label. If missing, see [Troubleshooting](/troubleshooting#discount-missing-at-checkout).

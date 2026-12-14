@@ -13,6 +13,17 @@ Every bundle is built from the same pieces. A bundle type's form builds them for
 | **Rewards** | What the shopper gets — on products or on shipping |
 | **Widget** | How the bundle looks and behaves on the product page |
 
+```mermaid
+flowchart TD
+  B[Bundle] --> PS[Product sets]
+  B --> O1[Offer]
+  O1 --> T1[Tier: buy 2]
+  O1 --> T2[Tier: buy 4]
+  T2 --> C[Conditions<br/>counted from product sets]
+  T2 --> R[Rewards<br/>on products or shipping]
+  B --> W[Widget]
+```
+
 ## Product sets
 
 | Button | The set is |

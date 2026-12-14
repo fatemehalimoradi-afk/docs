@@ -5,11 +5,30 @@ description: "Create a bundle from a bundle type or with the Bundle Engine"
 
 Click **Create bundle**, then on **Choose bundle type** pick a bundle type card → **Choose** (and a preset, if offered), or click **Build with AI**. Cards marked **Coming soon** can't be built yet.
 
+## The bundle type gallery
+
+**Choose bundle type** groups ready presets by goal. Each preset opens one of three forms — **Fixed bundle**, **Upsell deals**, or **Bundle builder** (mix and match) — already filled in:
+
+| Category | Presets |
+| --- | --- |
+| **Fixed bundle** | Product bundle · Cross-sell bar · Partial discount · Subscription box |
+| **Upsell deals** | Quantity breaks · Buy X Get Y Free · Cross-sell bar · Purchase bars with add-on · Purchase bars with gift · Buy more, save more |
+| **Bundle builder** | Product bundle builder · Expanded bundle builder · Buy more, save more · Cheapest item free · Bundle builder with add-ons · Bundle builder with subscription |
+| **Buy X get Y** | Buy this, get that · Buy more, get more · Buy one get add-ons |
+| **Free gift** | Fixed bundle with gift · Purchase bars with gift · Free add-on · Buy X Get Y Free · Cheapest item free |
+| **Add-on** | Product add-ons · Purchase bars with add-on · Bundle builder with add-ons |
+
+A preset only fills in the form; you can change everything after.
+
 ## From a bundle type
 
-Each type has its own form. A **Fixed bundle**:
+Each type has its own form.
 
-1. **The offer** — **Included products** (at least 2) and a **Discount** with **Discount type**: **Percentage off**, **Fixed discount**, **Set price**, **Free shipping**, or **No discount**.
+### Fixed bundle
+
+A set list of products, each in a set quantity, sold together at one discount:
+
+1. **The offer** — **Included products** (at least 2) and a **Discount** with **Discount type**: **Percentage off**, **Fixed discount**, **Set price**, **Free shipping**, or **No discount**. **Exclude items from discount** keeps the products you pick at full price, for "buy X, get Y" offers.
 2. **Display options → Upsell on included product pages** — **Title** and **Visibility**.
 3. **Bundle as Product** and **Extras → Subscription** (optional).
 4. **Settings** — **Name** (only you see it), price display (**Show price per item**, **Unit label**), and variant choice (**Let customers choose different variants for each item**).
@@ -17,6 +36,24 @@ Each type has its own form. A **Fixed bundle**:
 6. **Content and translations** — wording per store language.
 
 It starts as **Active**. Save to publish; the badge shows **Syncing with Shopify**, then **Synced**. **Apply the bundle discount to** (under **Subscription**) is store-wide, like **Settings → Subscription discount**. Position and hidden elements come from [Store-wide settings](#store-wide-settings).
+
+### Upsell deals
+
+Purchase bars on a product page: the shopper picks one bar.
+
+- **Products** — the deal applies to a **Specific product**, a **Group of products** (a collection), or **All products**.
+- **Purchase bars** — **Add bar**, then pick its kind:
+
+  | Bar | Meaning |
+  | --- | --- |
+  | **Quantity breaks** | Buy N of the product. **Show quantity selector** applies the discount to N and above (only on the highest bar, and not with a set price) |
+  | **Buy X get Y free** | **Buy** X, **Get** Y free |
+  | **Cross-sell** | The product plus other products you add |
+
+  Each bar has a **Title**, **Label**, **Badge**, optional **Image**, and a **Discount** (**Percentage off**, **Fixed discount**, **Set price**, or **No discount**). Reorder bars with the arrows.
+- **Extras** — add a **Free gift** (optionally shown only when its bar is picked) or **Free shipping** to a bar, and **Offer add-ons under the bars** with **Single selection** or **Multiple selection**.
+- **Customization** — **Layout** (**Horizontal** or **Vertical**), heading **Alignment**, and colors.
+- **Settings** — **Button text** (`{{quantity}}` and `{{discount}}` fill in the picked bar), price display (**Show price per item**, **Unit label**, **Hide option's compare-at price**), variants (**Show the variant selector for the main product**, **Select first variant by default**, **Let customers choose different variants for an item**, **Hide theme's variant selector**), and the **Add-to-cart method**. With **Using theme button**, the first bar must be a single item so shoppers can still buy just the product.
 
 ### Mix and match
 
@@ -65,10 +102,19 @@ Under **Display options → Product detail page**:
 The **Bundle as Product (BAP)** card creates a Shopify product and page for the bundle.
 
 - **Product title** and **Price** are required; **Compare-at price** must be higher than the price.
+- **On the bundle's product page**: **Built into product page** (next to the product images) or **Expanded (full page)** (the widget replaces the page's content; your header and footer stay).
 - Its page has its own **Widget position**, **Add-to-cart method**, **Code**, **Content and translation**, and **Hide elements**; without code it uses the product page's code.
 - **Turn off and delete** deletes the product from Shopify; orders are not affected. Drafting or archiving the product turns the bundle off.
 
 See [Bundle as Product](/shopify-integration#bundle-as-product).
+
+### Bundle page
+
+**Enable Bundle page** creates a page in your store that shows only this bundle. The widget takes the page's content; your store's header and footer stay.
+
+- Shopify creates the page when you save (for a Draft, the first time you save it as **Active**). Use **Page link** → **Copy link** or **View page**.
+- The page uses the product page's **Code** unless you add code made for a full page under **Bundle page → Code**.
+- Turning it off deletes the page; turning it on again makes a new page with a new link.
 
 ### Subscriptions
 
@@ -77,9 +123,11 @@ Turn on **Let customers buy this bundle on a subscription** to offer each produc
 ## Status and publishing
 
 - **Active** — shows on the store and gets the checkout discount.
-- **Draft** — hidden. Preview it with `?nameless_preview=true` on a product URL (or **View on store**). Previews don't get the discount.
+- **Draft** — hidden. Preview it with **View on store** (not for a Bundle as Product bundle, whose product is a draft too). Previews don't get the discount.
 
-**Bundle needs a UI** after saving means there's no widget code yet. If a save is refused for size, see [Troubleshooting](/troubleshooting#save-is-refused).
+**Bundle needs a UI** after saving means there's no widget code yet.
+
+To reuse a Bundle Engine bundle's structure, discount, and design as a bundle type of your own, choose **Make this a reusable bundle type? → Talk to us**. If a save is refused for size, see [Troubleshooting](/troubleshooting#save-is-refused).
 
 ## Store-wide settings
 

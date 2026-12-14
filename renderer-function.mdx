@@ -18,6 +18,7 @@ window.nameless.defineRenderer(
 
 - Pass `{ viewVersion: 2 }` exactly, or the renderer never runs (`RENDERER_VIEW_VERSION_MISSING`).
 - Call it once, at the top level — never inside `DOMContentLoaded`, `setTimeout`, a promise, or any callback.
+- Optional: `{ viewVersion: 2, teardown(container) { … } }`. `teardown` runs before a mount is cleared, so a renderer that set things up outside its markup (an observer, a scroll lock) can undo them. Today only the admin **Preview** calls it.
 
 ## The context object
 
@@ -31,8 +32,6 @@ window.nameless.defineRenderer(
 | `t` | `(source, vars?) => string` | Translates your copy |
 | `productUrl` | `(handle) => string \| null` | A product's page in the page's language; `null` where the surface has none |
 | `collectionUrl` | `(handle) => string \| null` | The same for a collection |
-| `bundlePageUrl` | `string \| null` | Always `null` for a custom renderer |
-| `params`, `styleVars`, `customCss`, `widgetCopy` | | For built-in bundle-type widgets; ignore them |
 
 ## Paint
 
@@ -194,7 +193,6 @@ The host logs these codes prefixed with `[FastBundle]`:
 | `RENDERER_VIEW_UNSUPPORTED` | `viewVersion` the host doesn't build | Theme's page shown |
 | `RENDERER_MOUNT_NOT_FOUND` | No `[data-nameless-block]` mount for this bundle | Renderer never called |
 | `RENDERER_MISSING` | The bundle names no JS file | Theme's page shown |
-| `RENDERER_EMPTY` | A bundle-type widget drew nothing (not for custom renderers) | Theme's page shown |
 | `VIEW_BUILD_FAILED` | The view couldn't be built | Theme's page shown. Contact support |
 
 If the CSS fails, the JS isn't run. Guard against empty `selectors`, `products`, and `selections`, and `null` images and money.

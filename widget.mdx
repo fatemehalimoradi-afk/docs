@@ -40,20 +40,19 @@ The renderer (**JS code**) and **CSS code** are per bundle. [Plugin hooks](/plug
 
 ## How the page boots
 
-```
-app embed / app block renders a mount element   [data-nameless-block]
-        │
-        ├─ bundle data for this page is published to the runtime
-        ├─ CSS code fetched once → injected as a scoped <style>
-        └─ JS code loaded once via <script src> → your script calls
-                 window.nameless.defineRenderer(fn, { viewVersion: 2 })
-        │
-runtime installs on window.nameless  (subscribe / dispatch / use)
-        │
-on every state change:  fn({ view, container, paint, locale, t, … })
-        │
-after every paint: the runtime's delegated listeners act on the
-                   data-nameless-* attributes in your HTML
+```mermaid
+sequenceDiagram
+  participant E as App embed / block
+  participant R as Runtime (window.nameless)
+  participant J as Your JS code
+  E->>R: mount element + bundle data
+  R->>J: load CSS code and JS code once
+  J->>R: defineRenderer(fn, { viewVersion: 2 })
+  loop every change
+    R->>J: fn({ view, container, paint, t, … })
+    J->>R: paint(html)
+    R->>R: wire data-nameless-* controls
+  end
 ```
 
 ## The same widget everywhere

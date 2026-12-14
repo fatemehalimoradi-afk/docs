@@ -24,16 +24,28 @@ Create a bundle in one of two ways:
     Renderer, CSS, and add-to-cart plugins.
   </Card>
   <Card title="Integrations" icon="puzzle-piece" href="/integrations">
-    Tapcart, headless storefronts, and other apps.
+    Tapcart, headless storefronts, AI agents, and other apps.
   </Card>
   <Card title="Help" icon="circle-question" href="/help">
     Fix common setup issues.
   </Card>
 </CardGroup>
 
+## How it works
+
+```mermaid
+flowchart LR
+  A[Fast Bundle 2.0 admin] -->|saves the bundle| B[(Your Shopify store)]
+  B --> C[Widget on the product page]
+  C -->|adds tagged lines| D[Cart]
+  D --> E[Shopify checkout applies the discount]
+```
+
+Bundles are stored in your own store, the widget draws them, and Shopify's checkout applies the discount. Headless storefronts and apps use the same bundles — see [Integrations](/integrations).
+
 ## Names you'll see
 
-Some identifiers use the engine's internal name, `nameless`. Keep them exactly as they are:
+Code identifiers use the `nameless` prefix. Keep them exactly as they are:
 
 | Where | Name |
 | --- | --- |

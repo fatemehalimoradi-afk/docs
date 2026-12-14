@@ -3,6 +3,13 @@ title: "Shopify integration"
 description: "How Fast Bundle 2.0 runs on a Shopify Liquid storefront and at checkout"
 ---
 
+```mermaid
+flowchart LR
+  W[Widget<br/>theme app extension] -->|lines tagged __FB_ATC_UID| C[Cart]
+  C --> F[Discount function<br/>at Shopify checkout]
+  F -->|rewards on products and shipping| O[Order]
+```
+
 | Piece | Role |
 | --- | --- |
 | Theme app extension | Draws the widget on product pages |
@@ -17,7 +24,7 @@ Turn on the **Bundles** embed in **Online Store → Themes → Customize → App
 
 ### Which bundles show on a product page
 
-A bundle shows when it is **Active**, **Show this bundle on product pages** is on, and a product set matches the page (the product or a variant, a collection it belongs to, an **every product** set, or its own [Bundle as Product](#bundle-as-product) page). With **Show on → Selected products' pages**, only the selected sets count. Bundles whose tiers can't be met with sellable products are skipped (console: `BUNDLE_UNSELLABLE`). Matches show in **Display priority** order (lower first).
+A bundle shows when it is **Active**, **Show this bundle on product pages** is on, and a product set matches the page (the product or a variant, a collection it belongs to, an **every product** set, or its own [Bundle as Product](#bundle-as-product) page). With **Show on → Selected products' pages**, only the selected sets count. Bundles whose tiers can't be met with sellable products are skipped. Matches show in **Display priority** order (lower first).
 
 ## Placing the widget
 
@@ -71,7 +78,7 @@ Developers can wrap this pipeline — see [Resolver stages](/resolver-stages).
 | **Checkout** | Goes to checkout |
 | **Do nothing** | Stays; the cart count refreshes |
 
-A custom drawer can register `window.nameless.registerShopThemeScript({ open, refresh?, cartCount? })` from a script your store's Fast Bundle 2.0 configuration loads; if it fails, the shopper goes to the cart page.
+If your cart drawer isn't opened, contact [support](/help).
 
 ## Checkout
 
@@ -92,3 +99,6 @@ Each line is added with the selling plan the shopper picked. When the bundle own
 - The product can't be bought alone. On its page, **Buy it now** is hidden; with the widget's button the theme's add-to-cart is hidden too, and with the theme's button it adds the bundle.
 - Elsewhere (collection pages, quick-add), adding the product sends the shopper to its page.
 - No other bundle shows on its page, and it is left out of other bundles' collections.
+- With **Expanded (full page)**, the widget replaces the product page's content.
+
+A bundle's own [Bundle page](/create-a-bundle#bundle-page) is a store page that shows only that bundle.

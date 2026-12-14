@@ -36,8 +36,8 @@ A discount titled **FastBundle (DO NOT DELETE)** already exists. Delete or renam
 | A different bundle shows | Several match; lower priority shows first | Adjust **Display priority** |
 | Widget in the wrong place | No position matched the theme | Set **Widget position → Custom element**, or use the [app block](/shopify-integration#the-app-block) |
 | Old content after an edit | Sync running, or browser cache | Wait for **Synced**; reload in a private window |
-| Draft bundle not visible | Drafts are hidden | Add `?nameless_preview=true` to the URL |
-| Blank iframe (headless / Tapcart) | Wrong `shop` domain, or embed origin blocked | Use `{store}.myshopify.com`. On "refused to connect", allow `https://app.fastbundle.co` |
+| Draft bundle not visible | Drafts are hidden | Click **View on store** in the bundle editor |
+| Blank iframe (headless / Tapcart) | Wrong `shop` domain, or embed origin blocked | Use `{store}.myshopify.com`. On "refused to connect", allow `https://my.fastbundle.co` |
 | Headless `APP_NOT_INSTALLED` | Storefront token not provisioned | Open Fast Bundle 2.0 once in Shopify admin |
 | Headless `INVALID_PARAMS` | Missing or invalid `shop` | Pass `shop=your-store.myshopify.com` |
 | `[FastBundle] RENDERER_THREW` | The renderer threw | Fix the JS code. See [Renderer function](/renderer-function#when-things-go-wrong) |
@@ -54,7 +54,7 @@ A discount titled **FastBundle (DO NOT DELETE)** already exists. Delete or renam
 
 ## Save is refused
 
-"This shop's active bundles need … bytes…": your **Active** bundles together are too large. Deactivate one, make one smaller, or name fewer collections. Drafts don't count.
+Your **Active** bundles together are too large. Deactivate one, make one smaller, or name fewer collections. Drafts don't count.
 
 ## Discount missing at checkout
 

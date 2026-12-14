@@ -1,0 +1,60 @@
+---
+title: "AI agents (MCP)"
+description: "Connect an AI agent to Fast Bundle 2.0 to read, create, and edit your bundles"
+---
+
+Fast Bundle 2.0 has an [MCP](https://modelcontextprotocol.io) server. Connect an AI agent such as Claude, Claude Code, or Cursor, and it can list your bundles, create them, and edit them for you.
+
+```
+https://platform.fastbundle.co/mcp
+```
+
+```mermaid
+sequenceDiagram
+  participant A as Your AI agent
+  participant F as Fast Bundle 2.0
+  participant S as Shopify
+  A->>F: connect to the MCP URL
+  F->>S: you sign in with Shopify
+  F->>A: you choose stores and permissions
+  A->>F: read or change bundles
+```
+
+## Connect
+
+1. Add a remote MCP server with the URL above. For example:
+   - **Claude**: **Settings → Connectors → Add custom connector**.
+   - **Claude Code**: `claude mcp add --transport http fast-bundle https://platform.fastbundle.co/mcp`
+2. When the sign-in page opens, enter your `myshopify.com` store and click **Continue to Shopify**. Use the store where Fast Bundle 2.0 is installed.
+3. Choose the stores the agent can reach and what it can do on each, then click **Allow access**.
+4. Back in your agent, ask something like "List my bundles".
+
+## Permissions
+
+| Permission | Lets the agent |
+| --- | --- |
+| **View data** (required) | See bundles, products, settings, and other store data in Fast Bundle 2.0 |
+| **Make changes** | Create, edit, activate, or delete bundles, and update Fast Bundle 2.0 settings |
+
+Permissions are per store. Leave a store unchecked to keep it out. To add a store later, ask the agent for a link, open it within 15 minutes, and sign in to that store with the same Shopify account.
+
+<Warning>
+  An agent with **Make changes** can edit live bundles. Ask it to create new bundles as **Draft**, then check them in Fast Bundle 2.0 before you activate them.
+</Warning>
+
+## What the agent can do
+
+| Tool | Does |
+| --- | --- |
+| `whoami`, `list_shops` | Show the account, the stores it reaches, and the permissions on each |
+| `graphql_query`, `graphql_mutation` | Read or change bundles |
+| `get_schema`, `get_type_details`, `read_api_docs` | Learn the bundle API and its guides |
+| `add_shop` | Get a link that adds a store |
+| `list_grants`, `revoke_grant` | List your connected agents; disconnect this one |
+| `list_shop_grants`, `remove_shop_from_grant` | Store owner only: see which agents reach a store; remove a store from this agent |
+
+When the agent reaches more than one store, name the store in your request.
+
+## Disconnect
+
+Ask the agent to disconnect, or to remove a store from it. Access changes can take up to an hour to apply.

@@ -9,11 +9,9 @@ Your bundles live in your store as Shopify data (see [Data model](/data-model)),
 | --- | --- |
 | Every bundle: its product sets, offers, tiers, conditions, rewards, and displays | `metaobjects(type: "app--4570523--bundle_v1")` |
 | One bundle | `metaobject(handle: { type: "app--4570523--bundle_v1", handle: "…" })` |
-| Store-wide settings | `shop.metafield(namespace: "app--4570523", key: "config")` |
-| Bundle as Product variants | `shop.metafield(namespace: "app--4570523", key: "bap_variants")` |
 | The bundles a page shows | `page.metafield(namespace: "app--4570523", key: "bundles")` |
 
-What the API gives you is the bundle's **rules**, not prices: it doesn't compute which tier applies or what the shopper pays. For worked-out prices, use the [widget](/widget) or the [headless embed](/headless-bundles-api). Bundles are created and edited only in Fast Bundle 2.0 admin.
+What the API gives you is the bundle's **rules**, not prices: it doesn't compute which tier applies or what the shopper pays. For worked-out prices, use the [widget](/widget) or the [headless embed](/headless-bundles-api). To create or edit bundles, use Fast Bundle 2.0 admin or an [AI agent](/ai-agents-mcp).
 
 ## Setup
 
@@ -58,7 +56,7 @@ query Bundles($after: String) {
 ```
 
 - `offers` comes back as a JSON string; parse it. Its shape is under [The offers field](/data-model#the-offers-field).
-- Draft bundles are included. Skip those whose `is_active` is `"false"`, and those whose display `is_active` is `"false"`.
+- Show only bundles whose `is_active` is `"true"` and whose display `is_active` is `"true"`.
 - Add `@inContext(country: …, language: …)` to the query for market prices and translated product titles.
 
 ## Read a page's bundles
@@ -73,16 +71,6 @@ query PageBundles($handle: String!) {
     }
   }
 }
-```
-
-## In Liquid
-
-A theme or theme app reads the same data without a token:
-
-```liquid
-{% for bundle in metaobjects['app--4570523--bundle_v1'].values %}
-  {{ bundle.bundle_id }} {{ bundle.is_active }}
-{% endfor %}
 ```
 
 ## Adding a bundle to the cart

@@ -55,7 +55,8 @@
         "pages": [
           "integrations",
           "tapcart",
-          "headless-bundles-api"
+          "headless-bundles-api",
+          "ai-agents-mcp"
         ]
       },
       {

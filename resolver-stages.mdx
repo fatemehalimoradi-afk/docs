@@ -31,20 +31,14 @@ Stages, in order:
 | `runPostAdd` | Post-add side effects on an intercepted fetch or XHR add; the default opens no drawer | `void` | 1500ms |
 | `transformCartResponse` | Rewrite the cart response. Single-item request bodies only | synthesized response | 500ms |
 
-On the internal path (Fast Bundle 2.0 adding the bundle itself), `runPostAdd` and `transformCartResponse` don't run.
-
 Every resolver receives `(ctx, next)`:
 
 | `ctx` field | Meaning |
 | --- | --- |
 | `bundleId` | Bundle being added |
 | `pageProductId` | The product page's product id |
-| `pdpCoupledSelectorIds` | Selectors coupled to the page product |
 | `trigger` | `"click"`, `"full-page"`, or `"fallback"` |
-| `transport` | `"fetch"`, `"xhr"`, or `"internal"` |
-| `stage` | Qualified stage name, e.g. `atcOverride:buildPayload` |
 | `form`, `selection`, `request`, `payload`, `response` | Set once produced |
-| `debug`, `log` | Debug flag and logger, driven by `window.nameless.__overrideDebug` |
 
 Call `next()` and adjust its result; don't reimplement a stage. A resolver that throws, times out, or returns a rejected shape falls through to `next()` with a warning.
 
@@ -58,7 +52,7 @@ Only after the widget draws successfully, and when all hold:
 2. The page has a product.
 3. A selector matches the page's product, or the page is the bundle's own product page.
 
-Only the first bundle in display order takes the theme button; others that would aren't drawn (`ATC_OVERRIDE_EXCLUSIVE_SKIP`).
+Only the first bundle in display order takes the theme button; others that would aren't drawn.
 
 ## Coupling to the page's product
 
