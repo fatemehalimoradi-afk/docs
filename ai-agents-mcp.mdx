@@ -3,7 +3,7 @@ title: "AI agents (MCP)"
 description: "Connect an AI agent to Fast Bundle 2.0 to read, create, and edit your bundles"
 ---
 
-Fast Bundle 2.0 has an [MCP](https://modelcontextprotocol.io) server. Connect an AI agent such as Claude, Claude Code, or Cursor, and it can list your bundles, create them, and edit them for you.
+Fast Bundle 2.0 has an [MCP](https://modelcontextprotocol.io) server. Connect an AI agent such as Claude, ChatGPT, Codex, Cursor, or VS Code, and it can list your bundles, create them, and edit them for you.
 
 ```
 https://platform.fastbundle.co/mcp
@@ -22,12 +22,52 @@ sequenceDiagram
 
 ## Connect
 
-1. Add a remote MCP server with the URL above. For example:
-   - **Claude**: **Settings → Connectors → Add custom connector**.
-   - **Claude Code**: `claude mcp add --transport http fast-bundle https://platform.fastbundle.co/mcp`
-2. When the sign-in page opens, enter your `myshopify.com` store and click **Continue to Shopify**. Use the store where Fast Bundle 2.0 is installed.
-3. Choose the stores the agent can reach and what it can do on each, then click **Allow access**.
-4. Back in your agent, ask something like "List my bundles".
+Any AI agent that supports remote MCP servers (Streamable HTTP with OAuth sign-in) can connect. Add the server with the URL above:
+
+<Tabs>
+  <Tab title="Claude">
+    **Customize → Connectors → + Add → Add custom connector**. Paste the URL, click **Continue**, then **Add** and **Connect**. On Team and Enterprise, an owner adds it under **Organization settings → Connectors**, then members click **Connect**.
+  </Tab>
+  <Tab title="ChatGPT">
+    On the web, open [chatgpt.com/plugins](https://chatgpt.com/plugins), click **+**, then **Add custom MCP server**. Enter a name, paste the URL as **Server URL**, choose **OAuth**, and click **Create as a plugin**. Install it, then type **@** in a chat to use it.
+  </Tab>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add --transport http fast-bundle https://platform.fastbundle.co/mcp
+    ```
+    Then run `/mcp` in Claude Code and sign in in your browser.
+  </Tab>
+  <Tab title="Codex">
+    ```bash
+    codex mcp add fast-bundle --url https://platform.fastbundle.co/mcp
+    codex mcp login fast-bundle
+    ```
+    Or add it to `~/.codex/config.toml`; the Codex app and IDE extension use the same file and show **Authenticate**:
+    ```toml
+    [mcp_servers.fast-bundle]
+    url = "https://platform.fastbundle.co/mcp"
+    ```
+  </Tab>
+  <Tab title="Cursor">
+    Add it to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project), then sign in when Cursor asks:
+    ```json
+    {
+      "mcpServers": {
+        "fast-bundle": { "url": "https://platform.fastbundle.co/mcp" }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="VS Code">
+    Run **MCP: Add Server** from the Command Palette, choose **HTTP**, paste the URL, and name it `fast-bundle`. A browser window opens to sign in on first use.
+  </Tab>
+</Tabs>
+
+Then sign in:
+
+1. On the sign-in page, enter your `myshopify.com` store and click **Continue to Shopify**. Use the store where Fast Bundle 2.0 is installed.
+2. Choose the stores the agent can reach and what it can do on each, then click **Allow access**.
+3. Back in your agent, ask something like "List my bundles".
 
 ## Permissions
 
