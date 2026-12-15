@@ -358,16 +358,12 @@ Don't filter underscore-prefixed or "hidden" properties — many cart SDKs drop 
 
 ### Data API mode (your own UI)
 
-You set the tag. Checkout's rules:
+You set the tag. Price the bundle with the [pricing rules](#pricing-rules), then tag:
 
-- **Tag the highest tier that holds.** Tiers of an offer are a ladder in wire order; tagging a lower tier caps the discount.
-- **A condition counts a pool.** Units of every selector in `satisfiesFor` count together. Units above `max` are capped, not refused.
-- **Clauses are AND, conditions in a clause are OR.** A tier holds when one condition from each of its clauses, and each of its offer's clauses, holds.
-- **Rewards** lower the used units. `mode` spreads a money value over the target (`TOTAL`), each selector (`PER_SELECTOR`), or each unit (`PER_UNIT`). A `slice` lowers only part of the units: "buy 3, get 1 free" is 100% off with `{ after: 3, maxUnits: 1 }`. `amount` and `price` are in shop currency.
-- **Triggers** (`isTrigger: true`) count units anywhere in the cart and use none.
+- **Tag the highest tier that holds.** Checkout starts at the tagged tier and only tries lower ones, so tagging a lower tier caps the discount.
+- **Several offers in one add:** each offer's tier tags the lines it used (a line used by two keeps the first offer's tag); other lines carry the first applied tier.
+- **Triggers:** leave untagged the lines of a selector that only trigger conditions name and no reward targets, unless the add is only such lines. Tag each offer with the higher of the tier you priced and the tier that would hold if every trigger held.
 - **Nothing holds and no trigger is involved:** add the lines untagged.
-
-For bundles with several offers or triggers, prefer the [embed](#embed-mode): it tags every line for you.
 
 ```js
 const atcId = String(Date.now()); // shared by every line of this add
@@ -383,6 +379,78 @@ await cartLinesAdd({
 ```
 
 If the tag is present but the discount isn't, see [Troubleshooting](/troubleshooting#discount-missing-at-checkout).
+
+---
+
+## Pricing rules
+
+Checkout prices bundles with these rules, and the widget and embed use the same ones. If you show prices yourself (Data API mode), follow them to match checkout.
+
+### Which lines form a bundle
+
+- Lines whose tags share a `bundleId` and an `atcId` form one bundle. Two adds of the same bundle are two bundles, each priced on its own lines.
+- Each line counts only for the selector its tag names. A line with no tag, or with another bundle's tag, counts only toward [trigger conditions](#trigger-conditions).
+
+### Which tier applies
+
+- **Offers go one after another.** First the offers that hold a tagged tier, then the rest, each in response order.
+- **In each offer, the walk starts at the tagged tier** (or at the last tier when none is tagged) and goes down. The first tier that holds applies, whatever it gives; a tier above the tagged one is never tried.
+- **Tiers are a ladder.** A later tier needs more and gives more; tiers are never compared by discount size.
+- **An offer applies at most once** per bundle. Each offer uses only the units earlier offers left free.
+- **When no offer holds,** the bundle gets no discount.
+
+### When a tier holds
+
+- **Clauses are AND, conditions in a clause are OR.** A tier holds when one condition from each of its clauses, and from each of its offer's clauses, holds at once.
+- **A condition counts one pool:** the units of every selector in `satisfiesFor`, together. One A and two B meet "2 to 5 of A and B".
+- **Conditions on the same selectors merge** to the highest `min` and the lowest `max`. Inside one tier, a unit counts toward every pool that names its selector.
+- **`max` caps, it doesn't refuse.** The tier uses at most `max` units; units above it pay full price and stay free for a later offer. Only an unmet `min` fails a tier.
+- **A tier uses units, not whole lines.** It uses the units its pools matched, plus the units of a selector no condition names when one of its rewards targets that selector.
+
+### Selector `grouping`
+
+What the counted units of one selector must share:
+
+| `grouping` | Counted units are | Example |
+| --- | --- | --- |
+| `variant` | One variant | 3 × Shampoo 250 ml |
+| `product` | One product, any of its variants | 3 of one shirt, mixed sizes |
+| `general` | Any mix of the selector's products and variants | Any 3 items from a collection |
+
+When several products or variants could fill a `variant` or `product` selector, the first one that fits is counted. On a one-product selector (`itemType: "product"`), `product` counts as `general`.
+
+### Trigger conditions
+
+A condition with `isTrigger: true` only qualifies the shopper ("already has X in the cart"):
+
+- It counts matching units on **every** cart line, tagged for any bundle or not, but never units its own tier uses or rewards.
+- It uses no units, and no reward reaches them. It has a `min` and no `max`.
+- A unit qualifies an offer once per cart. Adds are judged oldest first (by `atcId`), and each spends the trigger units it counted for that offer.
+- A tier that uses no line applies only when it holds a trigger and rewards shipping.
+
+### Reward `target`
+
+| `target` | Lowers | `appliesTo` |
+| --- | --- | --- |
+| `PRODUCT` | The used units of the selectors in `appliesTo` | The rewarded selectors |
+| `SHIPPING` | The delivery cost | Empty |
+
+A shipping reward is `percentageDiscount`, `fixedDiscount` (`mode: "TOTAL"`), or `setPrice` (`mode: "TOTAL"`, the shipping price the shopper pays; `0` is free shipping).
+
+### Reward `slice`
+
+Without `slice`, a reward lowers every unit its tier used. With `slice: { after, maxUnits, sort }`, it counts the used units of its selectors, skips `after`, and lowers at most `maxUnits` of the rest (no limit when `null`), cheapest first (`sort: "CHEAPEST"`). "Buy 3, get 1 free" is 100% off with `{ after: 3, maxUnits: 1 }`.
+
+### How much comes off
+
+Shopify combines the discounts at checkout:
+
+- **Percentage:** off each unit's original price, truncated to the cent.
+- **Fixed amount, `TOTAL`:** split across the targeted lines in proportion to their totals. Each share is truncated to the cent and the leftover cents go one per line, in cart order.
+- **`PER_SELECTOR`:** the value once per targeted selector. **`PER_UNIT`:** the value once per used unit.
+- **Set price:** becomes a fixed discount: the targets' subtotal minus `price` (`TOTAL`), each selector's subtotal minus `price` (`PER_SELECTOR`), or each unit's price minus `price` (`PER_UNIT`). A set price at or above the cost gives nothing.
+- **Several discounts on one unit:** only the first one applies, in the order the offers apply, not the largest.
+- `amount` and `price` are in shop currency and converted to the cart's currency at the cart's exchange rate.
 
 ---
 
